@@ -178,15 +178,16 @@ jobs:
             TYPE="${item##*|}"
             if [ -f "$FILE" ]; then
               echo "=== Subiendo $FILE ($TYPE) al Engagement $ENGAGEMENT_ID ==="
-              curl -i -s -X POST "$DOJO_URL/api/v2/import-scan/" \
+              curl --fail-with-body -s -S -X POST "$DOJO_URL/api/v2/reimport-scan/" \
                 -H "Authorization: Token $DOJO_TOKEN" \
-                -H "Sec-Fetch-Site: same-origin" \
                 -F "scan_type=$TYPE" \
-                -F "engagement=$ENGAGEMENT_ID" \
+                -F "product_name=NodeGoat" \
+                -F "engagement_name=GitHub Actions Pipeline" \
+                -F "auto_create_context=true" \
+                -F "close_old_findings=true" \
                 -F "scan_date=$(date +%Y-%m-%d)" \
                 -F "active=true" \
                 -F "verified=false" \
-                -F "close_old_findings=true" \
                 -F "file=@$FILE"
               echo ""
             else
