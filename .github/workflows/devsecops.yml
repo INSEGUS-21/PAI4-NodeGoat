@@ -210,10 +210,14 @@ jobs:
           ENGAGEMENT_ID: ${{ secrets.DOJO_ENGAGEMENT_ID }}
         run: |
           sleep 5
-          RESPONSE=$(curl -f -s -H "Authorization: Token $DOJO_TOKEN" \
-            "$DOJO_URL/api/v2/findings/?test__engagement=$ENGAGEMENT_ID&active=true&false_p=false&severity__in=Critical,High&limit=1")
-
-          COUNT=$(echo "$RESPONSE" | jq '.count')
+          COUNT=0
+          for SEV in Critical High; do
+            RESPONSE=$(curl --fail-with-body -s -S -H "Authorization: Token $DOJO_TOKEN" \
+              "$DOJO_URL/api/v2/findings/?test__engagement=$ENGAGEMENT_ID&active=true&false_p=false&severity=$SEV&limit=1")
+            N=$(echo "$RESPONSE" | jq '.count')
+            echo "$SEV activos: $N"
+            COUNT=$((COUNT + N))
+          done
           echo "Total de vulnerabilidades Críticas/Altas activas en DefectDojo (SAST + SCA + DAST): $COUNT"
 
           if [ "$COUNT" -ge 1 ]; then
